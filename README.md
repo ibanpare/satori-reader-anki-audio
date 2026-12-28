@@ -16,39 +16,60 @@ Not affiliated with Satori Reader. The audio is synthetic, not Satori's recordin
   [0.5 million neural characters a month](https://azure.microsoft.com/en-us/pricing/details/cognitive-services/speech-services/);
   each kanji [counts as two](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/text-to-speech).
 
-## Set up
+## Set up (once)
 
-1. Sync all your devices and export a backup of your deck. Adding fields can make Anki
+1. Download the script:
+
+   ```bash
+   git clone https://github.com/ibanpare/satori-reader-anki-audio.git
+   cd satori-reader-anki-audio
+   ```
+
+2. Sync all your devices and export a backup of your deck. Adding fields can make Anki
    ask for a full sync; choose **Upload** on this computer.
-2. Add the `ExpressionAudio` and `Context1Audio` fields, and players on the card backs:
+3. Add the `ExpressionAudio` and `Context1Audio` fields, and players on the card backs:
 
    ```bash
    python3 satori_audio.py setup
    ```
 
-3. Provide the key. On macOS, store it in the Keychain (it asks for the key):
+4. Provide the key (KEY 1 on the resource's keys page in the Azure portal). On macOS, store it in the Keychain (it asks for the key):
 
    ```bash
    security add-generic-password -a "$USER" -s azure-speech -w
    ```
 
    Elsewhere, set the `AZURE_SPEECH_KEY` environment variable.
-4. Set your resource's region:
+5. Save your resource's region, replacing `westeurope` with yours. For zsh, the macOS default:
 
    ```bash
-   export AZURE_SPEECH_REGION=westeurope
+   echo 'export AZURE_SPEECH_REGION=westeurope' >> ~/.zshrc
    ```
 
-## Use
+   Then open a new terminal window.
+6. Try three notes and listen to them in Anki:
 
-```bash
-python3 satori_audio.py add --dry-run   # list what would be generated
-python3 satori_audio.py add --limit 3   # try three notes
-python3 satori_audio.py add             # everything still missing audio
-```
+   ```bash
+   python3 satori_audio.py add --limit 3
+   ```
 
-When you import from Satori again, leave the two audio fields unmapped.
-Don't keep a note open in Anki's editor while the script updates it.
+## After every import
+
+1. Import the Satori Reader file into Anki, leaving the two audio fields unmapped.
+2. Keep Anki open, but close any note you have open in its editor.
+3. From the script's folder, run:
+
+   ```bash
+   python3 satori_audio.py add
+   ```
+
+4. Sync Anki to get the audio on your other devices.
+
+Only notes without audio are processed. On the free tier, expect about 6 seconds per note.
+If it stops halfway, run it again and it picks up where it left off.
+To see what would be generated without calling Azure, add `--dry-run`.
+
+## Fix a reading
 
 If a word is read wrongly, regenerate it from its kana. This fixes the reading but
 can make the pitch accent worse:
